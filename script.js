@@ -1,36 +1,67 @@
 
-const display = document.getElementById("display");
+let tasks = [];
 
-function appendValue(value) {
-    display.value += value;
-}
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const value = input.value.trim();
 
-function clearDisplay() {
-    display.value = "";
-}
-
-function deleteLast() {
-    display.value = display.value.slice(0, -1);
-}
-
-function calculate() {
-    try {
-        const expression = display.value;
-
-        if (!/^[0-9+\-*/%.() ]+$/.test(expression)) {
-            throw new Error("Invalid input");
-        }
-
-        const result = Function(
-            '"use strict"; return (' + expression + ')'
-        )();
-
-        if (!Number.isFinite(result)) {
-            throw new Error("Invalid result");
-        }
-
-        display.value = result;
-    } catch {
-        display.value = "Error";
+    if (value === "") {
+        alert("Please enter a task!");
+        return;
     }
+
+    tasks.push({
+        text: value,
+        completed: false
+    });
+
+    input.value = "";
+    displayTasks();
 }
+
+function displayTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.textContent = task.text;
+
+        if (task.completed) {
+            span.classList.add("done");
+        }
+
+        span.addEventListener("click", () => {
+            task.completed = !task.completed;
+            displayTasks();
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+
+        deleteBtn.addEventListener("click", () => {
+            tasks.splice(index, 1);
+            displayTasks();
+        });
+
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+        list.appendChild(li);
+    });
+
+    document.getElementById("total").textContent =
+        "Total: " + tasks.length;
+
+    document.getElementById("completed").textContent =
+        "Completed: " +
+        tasks.filter(task => task.completed).length;
+}
+
+document.getElementById("taskInput")
+    .addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            addTask();
+        }
+    });
